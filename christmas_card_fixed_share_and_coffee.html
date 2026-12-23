@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Christmas Live Card Maker</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#245b46,#0b3025 60%,#041811);font-family:Arial,sans-serif;color:white;overflow-x:hidden}
+.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:4}.flake{position:absolute;top:-20px;color:white;opacity:.9;text-shadow:0 0 8px white;animation:fall linear infinite}@keyframes fall{to{transform:translate3d(35px,110vh,0) rotate(360deg)}}
+.wrap{width:min(760px,94vw);margin:20px auto;position:relative;z-index:2}.panel{background:#ffffff13;border:1px solid #ffffff35;border-radius:16px;padding:16px;margin-bottom:14px}h1{text-align:center;color:#ffe6a8}
+label{display:block;font-size:13px;margin:10px 0 5px;color:#ffeac4}input,select,textarea{width:100%;padding:11px;border:1px solid #bbb;border-radius:9px;font-size:16px}textarea{min-height:75px}
+button{padding:12px 14px;border:0;border-radius:9px;background:#f5d58c;color:#34230b;font-weight:bold;margin:7px 5px 0 0}button.alt{background:white;color:#17402e}
+.card{position:relative;overflow:hidden;max-width:620px;margin:16px auto;padding:22px 16px;background:linear-gradient(#fffbed,#f4e3c1);color:#175238;border:7px double #c39a50;border-radius:20px;text-align:center;box-shadow:0 18px 50px #0008}.card:before{content:"";position:absolute;inset:8px;border:1px solid #caa765;border-radius:12px;pointer-events:none}
+.tree{font-size:clamp(76px,18vw,130px);line-height:1.25;display:inline-block;transform-origin:50% 80%;animation:sway 2.6s ease-in-out infinite}@keyframes sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+.card h2{font:bold clamp(27px,6vw,43px) Georgia,serif;color:#17613c;margin:8px 0}.sub{font:clamp(23px,5vw,36px) cursive;color:#a51f2a;margin:6px}.person{font-size:clamp(24px,5vw,36px);font-weight:bold;margin:14px 0}.msg{font-size:18px;line-height:1.5;white-space:pre-wrap;margin:12px auto;max-width:470px}
+.hidden{display:none!important}.small{font-size:13px;line-height:1.5;color:#f7e9ca}.status{font-size:13px;line-height:1.5;color:#d8f5d8;overflow-wrap:anywhere}.sharegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.sharegrid button{margin:0;background:#fff;color:#173629}.sharegrid button.primary{background:#f5d58c;color:#34230b}
+</style></head><body><div class="snow" id="snow"></div><main class="wrap"><h1>🎄 Christmas Live Card Maker 🎄</h1>
+<section class="panel" id="login"><b>Owner Login</b><p class="small">Owner editing tools are password protected.</p><input id="password" type="password" inputmode="numeric" placeholder="Enter password"><button onclick="unlock()">Unlock</button><div class="status" id="loginStatus"></div></section>
+<section class="panel hidden" id="editor"><b>Owner Dashboard</b>
+<label>Recipient name</label><input id="name" value="OGABHI01" oninput="render()">
+<label>Font</label><select id="font" onchange="render()"><option>Georgia</option><option>Arial</option><option>Times New Roman</option><option>cursive</option></select>
+<label>Text colour</label><select id="color" onchange="render()"><option value="#b51e2c">Red</option><option value="#17613c">Green</option><option value="#b8860b">Gold</option><option value="#263b83">Blue</option></select>
+<label>Greeting message</label><textarea id="message" oninput="render()">Wishing you joy, love and happiness this Christmas!</textarea>
+<button onclick="prepareLink()">Create viewer link</button>
+<div id="linkArea" class="hidden"><label>Viewer link</label><input id="viewerLink" readonly><button onclick="copyLink()">Copy Link</button>
+<p class="small">Share using:</p><div class="sharegrid">
+<button class="primary" onclick="shareNative()">More apps / Share menu</button><button onclick="shareWhatsApp()">WhatsApp</button>
+<button onclick="shareInstagram()">Instagram</button><button onclick="shareDiscord()">Discord</button>
+<button onclick="shareTelegram()">Telegram</button><button onclick="shareFacebook()">Facebook</button>
+</div>
+<button class="primary" style="width:100%;margin-top:12px" onclick="buyCoffee()">☕ Buy Me a Coffee</button>
+<div class="status" id="linkStatus"></div></div>
+<p class="small">Visitors see only the card. IMPORTANT: a public HTTPS website link is required before these share options can send a card that opens on other phones. A local file/content:// link will not work for visitors.</p></section>
+<section class="card" id="card"><div style="font-size:24px;color:#b58b42">✦ ❄ ✦</div><div class="tree">🎄</div><h2>MERRY CHRISTMAS</h2><div class="sub">Happy Holidays!</div><div class="person" id="cardName">OGABHI01</div><div class="msg" id="cardMessage">Wishing you joy, love and happiness this Christmas!</div><div style="font-size:25px;color:#a51f2a">❄ ♥ ❄</div></section></main>
+<script>
+const params=new URLSearchParams(location.hash.slice(1)),isViewer=params.get('mode')==='view';
+function addSnow(){let box=document.getElementById('snow');for(let i=0;i<75;i++){let s=document.createElement('span');s.className='flake';s.textContent=i%3?'❄':'•';s.style.left=Math.random()*100+'%';s.style.fontSize=(8+Math.random()*15)+'px';s.style.animationDuration=(7+Math.random()*13)+'s';s.style.animationDelay=(-Math.random()*18)+'s';box.appendChild(s)}}
+function render(){let n=document.getElementById('name').value||'Your Name',m=document.getElementById('message').value,c=document.getElementById('color').value,f=document.getElementById('font').value;document.getElementById('cardName').textContent=n;document.getElementById('cardMessage').textContent=m;document.getElementById('cardName').style.color=c;document.getElementById('cardMessage').style.color=c;document.getElementById('card').style.fontFamily=f}
+function unlock(){if(document.getElementById('password').value==='2580'){document.getElementById('login').classList.add('hidden');document.getElementById('editor').classList.remove('hidden')}else document.getElementById('loginStatus').textContent='Password incorrect.'}
+function prepareLink(){let d={name:document.getElementById('name').value,message:document.getElementById('message').value,color:document.getElementById('color').value,font:document.getElementById('font').value};document.getElementById('linkArea').classList.remove('hidden');if(location.protocol!=='https:'&&location.protocol!=='http:'){document.getElementById('viewerLink').value='';document.getElementById('linkStatus').textContent='Not published yet: this is a local phone file, not a public website. Upload this HTML to HTTPS hosting first; then Create viewer link will generate a real shareable link.';return;}let encoded=btoa(unescape(encodeURIComponent(JSON.stringify(d)))),url=location.origin+location.pathname+'#mode=view&data='+encodeURIComponent(encoded);document.getElementById('viewerLink').value=url;document.getElementById('linkStatus').textContent='Public viewer link ready. Copy or share this HTTPS link.'}
+function getUrl(){let u=document.getElementById('viewerLink').value;if(!u){document.getElementById('linkStatus').textContent='First publish the website on HTTPS, then create the viewer link.';return '';}return u}
+async function copyLink(){let el=document.getElementById('viewerLink');if(!el.value){getUrl();return;}el.focus();el.select();el.setSelectionRange(0,el.value.length);try{await navigator.clipboard.writeText(el.value);document.getElementById('linkStatus').textContent='Copied. Remember: publish the website to get a public link.'}catch(e){document.getElementById('linkStatus').textContent='Link selected. Long-press the field and tap Copy.'}}
+async function shareNative(){let url=getUrl();if(!url)return;if(navigator.share){try{await navigator.share({title:'Christmas Greeting Card',text:'A Christmas card for you 🎄',url})}catch(e){}}else{await copyLink();document.getElementById('linkStatus').textContent+=' Your browser does not support the share menu; use Copy Link.'}}
+function shareWhatsApp(){let url=getUrl();if(!url)return;location.href='https://wa.me/?text='+encodeURIComponent('A Christmas card for you 🎄 '+url)}
+function shareInstagram(){shareNative()}
+function shareDiscord(){copyLink();document.getElementById('linkStatus').textContent='Link copied. Paste it into your Discord chat or post.'}
+function shareTelegram(){let url=getUrl();if(!url)return;location.href='https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent('A Christmas card for you 🎄')}
+function shareFacebook(){let url=getUrl();if(!url)return;location.href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url)}
+function buyCoffee(){window.open('https://buymeacoffee.com/abhishekk3278','_blank','noopener');}
+function loadViewer(){try{let d=JSON.parse(decodeURIComponent(escape(atob(params.get('data')))));document.getElementById('cardName').textContent=d.name||'';document.getElementById('cardMessage').textContent=d.message||'';document.getElementById('cardName').style.color=d.color;document.getElementById('cardMessage').style.color=d.color;document.getElementById('card').style.fontFamily=d.font||'Georgia'}catch(e){}document.getElementById('login').classList.add('hidden');document.getElementById('editor').classList.add('hidden')}
+addSnow();if(isViewer)loadViewer();else render();
+</script></body></html>
